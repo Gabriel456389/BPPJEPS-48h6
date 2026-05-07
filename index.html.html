@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>48h D'Immersion — Gabriel Blanquet · BPJEPS ASEC BC3</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a2e1a;
+    --moss: #3d5c2e;
+    --sage: #7a9c5e;
+    --mist: #c8d8b8;
+    --cream: #f5f0e8;
+    --ember: #d4622a;
+    --gold: #c8963a;
+    --charcoal: #1e1e1e;
+    --white: #fafaf8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--charcoal);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--ember);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(212,98,42,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s, height 0.3s;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9000;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.5rem 4rem;
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(to bottom, rgba(30,30,30,0.95), transparent);
+  }
+  .nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--sage);
+    text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mist);
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.3s, color 0.3s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--ember); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 70% 50%, rgba(61,92,46,0.35) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(212,98,42,0.12) 0%, transparent 60%),
+      linear-gradient(135deg, #0d1a0d 0%, #1a2a1a 40%, #1e1e1e 100%);
+    z-index: 0;
+  }
+
+  /* Animated tree lines */
+  .hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        175deg,
+        transparent 0px,
+        transparent 2px,
+        rgba(122,156,94,0.04) 2px,
+        rgba(122,156,94,0.04) 4px
+      );
+  }
+
+  .hero-left {
+    padding: 8rem 4rem 4rem 8rem;
+    position: relative; z-index: 2;
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 2rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .hero-tag::before {
+    content: '';
+    display: block; width: 40px; height: 1px;
+    background: var(--ember);
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 7vw, 6.5rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    margin-bottom: 2rem;
+    color: var(--white);
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--sage);
+    display: block;
+  }
+  .hero-title .accent {
+    color: var(--ember);
+    font-style: italic;
+  }
+
+  .hero-subtitle {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--mist);
+    max-width: 380px;
+    font-weight: 300;
+    margin-bottom: 3rem;
+    opacity: 0.85;
+  }
+
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 1rem;
+    background: var(--ember);
+    color: var(--white);
+    padding: 1rem 2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.3s, transform 0.3s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
+  .hero-cta:hover {
+    background: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .hero-right {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column;
+    align-items: flex-end;
+    padding: 4rem 6rem 4rem 2rem;
+    gap: 1.5rem;
+  }
+
+  .hero-stat {
+    text-align: right;
+    opacity: 0;
+    animation: fadeInRight 0.8s ease forwards;
+  }
+  .hero-stat:nth-child(1) { animation-delay: 0.3s; }
+  .hero-stat:nth-child(2) { animation-delay: 0.5s; }
+  .hero-stat:nth-child(3) { animation-delay: 0.7s; }
+
+  .hero-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 900;
+    color: var(--sage);
+    line-height: 1;
+  }
+  .hero-stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mist);
+    opacity: 0.7;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mist);
+    opacity: 0.5;
+    display: flex; flex-direction: column; align-items: center; gap: 0.8rem;
+    animation: pulse 2s infinite;
+  }
+  .hero-scroll::after {
+    content: '';
+    display: block;
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--mist), transparent);
+  }
+
+  @keyframes fadeInRight {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+  }
+
+  /* SECTION BASE */
+  section { position: relative; overflow: hidden; }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .section-label::before {
+    content: '';
+    display: block; width: 30px; height: 1px;
+    background: var(--ember);
+  }
+
+  /* CONTEXTE */
+  #contexte {
+    padding: 8rem 8rem;
+    background: var(--cream);
+    color: var(--charcoal);
+  }
+  #contexte .section-label { color: var(--moss); }
+  #contexte .section-label::before { background: var(--moss); }
+
+  .contexte-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+  }
+
+  .contexte-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 4vw, 3.8rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--forest);
+    margin-bottom: 2rem;
+  }
+  .contexte-title em { color: var(--moss); font-style: italic; }
+
+  .contexte-text {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #3a3a3a;
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+  }
+
+  .paradox-card {
+    background: var(--forest);
+    color: var(--cream);
+    padding: 2.5rem;
+    position: relative;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+  }
+  .paradox-card::before {
+    content: '"';
+    font-family: 'Playfair Display', serif;
+    font-size: 8rem;
+    color: var(--sage);
+    opacity: 0.3;
+    position: absolute;
+    top: -1rem; left: 1.5rem;
+    line-height: 1;
+  }
+  .paradox-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    position: relative; z-index: 1;
+  }
+  .paradox-source {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--sage);
+    text-transform: uppercase;
+  }
+
+  .stat-row {
+    display: flex; gap: 2rem; margin-top: 3rem;
+  }
+  .mini-stat {
+    flex: 1;
+    border-left: 2px solid var(--moss);
+    padding-left: 1.2rem;
+  }
+  .mini-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--moss);
+    line-height: 1;
+  }
+  .mini-stat-label {
+    font-size: 0.75rem;
+    color: #666;
+    margin-top: 0.3rem;
+    line-height: 1.4;
+  }
+
+  /* PROBLEMATIQUE */
+  #problematique {
+    background: var(--forest);
+    padding: 8rem;
+    text-align: center;
+    position: relative;
+  }
+  #problematique::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(122,156,94,0.15) 0%, transparent 60%);
+  }
+  .problematique-inner { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+
+  .problematique-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--white);
+    margin-bottom: 1rem;
+  }
+  .problematique-question {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 900;
+    line-height: 1.3;
+    color: var(--sage);
+    border-top: 1px solid rgba(122,156,94,0.3);
+    border-bottom: 1px solid rgba(122,156,94,0.3);
+    padding: 2rem 0;
+    margin: 2rem 0;
+  }
+  .problematique-question span { color: var(--ember); font-style: italic; }
+
+  /* OBJECTIFS */
+  #objectifs {
+    background: var(--charcoal);
+    padding: 8rem;
+  }
+  .objectifs-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 5rem;
+  }
+  .objectifs-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 900;
+    color: var(--white);
+    max-width: 500px;
+    line-height: 1.1;
+  }
+
+  .objectifs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(255,255,255,0.06);
+  }
+  .obj-card {
+    background: var(--charcoal);
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s;
+  }
+  .obj-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--ember);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+    transform-origin: left;
+  }
+  .obj-card:hover { background: rgba(61,92,46,0.12); }
+  .obj-card:hover::before { transform: scaleX(1); }
+
+  .obj-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    color: rgba(122,156,94,0.12);
+    position: absolute;
+    top: 1rem; right: 1.5rem;
+    line-height: 1;
+    transition: color 0.4s;
+  }
+  .obj-card:hover .obj-number { color: rgba(122,156,94,0.25); }
+
+  .obj-icon {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+  .obj-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--sage);
+    margin-bottom: 1rem;
+    line-height: 1.3;
+  }
+  .obj-desc {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--mist);
+    opacity: 0.75;
+    font-weight: 300;
+  }
+  .obj-ops {
+    margin-top: 1.5rem;
+    display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .obj-op {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    color: var(--ember);
+    padding: 0.4rem 0.8rem;
+    background: rgba(212,98,42,0.1);
+    display: inline-block;
+  }
+
+  /* SÉANCES */
+  #seances {
+    background: var(--cream);
+    color: var(--charcoal);
+    padding: 8rem;
+  }
+  #seances .section-label { color: var(--moss); }
+  #seances .section-label::before { background: var(--moss); }
+
+  .seances-header {
+    margin-bottom: 5rem;
+  }
+  .seances-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 900;
+    color: var(--forest);
+    line-height: 1.05;
+    max-width: 600px;
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: 4rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--moss) 0%, var(--sage) 50%, transparent 100%);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 3.5rem;
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 3rem;
+    align-items: start;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .timeline-item.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -4rem;
+    top: 0.5rem;
+    width: 12px; height: 12px;
+    background: var(--ember);
+    border-radius: 50%;
+    transform: translateX(-5.5px);
+    box-shadow: 0 0 0 4px rgba(212,98,42,0.2);
+  }
+
+  .timeline-meta {
+    text-align: right;
+    padding-top: 0.2rem;
+  }
+  .timeline-date {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--moss);
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+  .timeline-duration {
+    font-size: 0.75rem;
+    color: #888;
+  }
+  .timeline-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: rgba(61,92,46,0.12);
+    line-height: 1;
+    margin-top: 0.5rem;
+  }
+
+  .timeline-content {
+    border-left: 2px solid rgba(61,92,46,0.2);
+    padding-left: 2rem;
+    padding-bottom: 1rem;
+    transition: border-color 0.3s;
+  }
+  .timeline-item:hover .timeline-content {
+    border-color: var(--ember);
+  }
+  .timeline-theme {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 0.3rem;
+  }
+  .timeline-subtitle {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    color: var(--ember);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .timeline-desc {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: #444;
+    font-weight: 300;
+  }
+  .timeline-posture {
+    margin-top: 1rem;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--moss);
+    background: rgba(61,92,46,0.08);
+    padding: 0.3rem 0.8rem;
+  }
+
+  /* POSTURE */
+  #posture {
+    background: var(--forest);
+    padding: 8rem;
+    position: relative;
+  }
+  #posture::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(212,98,42,0.1) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .posture-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+    position: relative; z-index: 1;
+  }
+  .posture-left .posture-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.05;
+    margin-bottom: 2rem;
+  }
+  .posture-left .posture-title em { color: var(--sage); font-style: italic; }
+  .posture-left p {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--mist);
+    opacity: 0.8;
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+  }
+
+  .postures-list {
+    display: flex; flex-direction: column; gap: 1px;
+  }
+  .posture-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(122,156,94,0.1);
+    padding: 1.8rem 2rem;
+    display: flex; gap: 1.5rem; align-items: flex-start;
+    transition: background 0.3s, border-color 0.3s;
+    cursor: default;
+  }
+  .posture-item:hover {
+    background: rgba(122,156,94,0.08);
+    border-color: rgba(122,156,94,0.3);
+  }
+  .posture-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: rgba(122,156,94,0.4);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 2.5rem;
+  }
+  .posture-info-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--sage);
+    margin-bottom: 0.4rem;
+  }
+  .posture-info-desc {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--mist);
+    opacity: 0.7;
+    font-weight: 300;
+  }
+
+  /* ECHEANCIER */
+  #echeancier {
+    background: #0f1a0f;
+    padding: 8rem;
+  }
+  .ech-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 900;
+    color: var(--white);
+    margin-bottom: 5rem;
+  }
+  .ech-title em { color: var(--sage); font-style: italic; }
+
+  .phases-track {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1px;
+    background: rgba(255,255,255,0.05);
+    position: relative;
+  }
+  .phases-track::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(to right, var(--moss), var(--sage), var(--ember));
+  }
+
+  .phase-card {
+    background: #0f1a0f;
+    padding: 2.5rem 1.5rem;
+    transition: background 0.3s;
+    position: relative;
+  }
+  .phase-card:hover {
+    background: rgba(61,92,46,0.2);
+  }
+  .phase-month {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 0.8rem;
+  }
+  .phase-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--sage);
+    line-height: 1.3;
+    margin-bottom: 0.8rem;
+  }
+  .phase-desc {
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: var(--mist);
+    opacity: 0.65;
+    font-weight: 300;
+  }
+  .phase-final {
+    border: 1px solid rgba(212,98,42,0.4);
+    background: rgba(212,98,42,0.06) !important;
+  }
+  .phase-final .phase-name { color: var(--ember); }
+
+  /* CONCLUSION */
+  #conclusion {
+    background: var(--charcoal);
+    padding: 10rem 8rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .conclusion-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 100%, rgba(61,92,46,0.2) 0%, transparent 60%);
+  }
+  .conclusion-inner {
+    position: relative; z-index: 1;
+    max-width: 800px; margin: 0 auto; text-align: center;
+  }
+  .conclusion-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.05;
+    margin-bottom: 2.5rem;
+  }
+  .conclusion-title em { color: var(--sage); font-style: italic; display: block; }
+  .conclusion-text {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--mist);
+    opacity: 0.8;
+    font-weight: 300;
+    margin-bottom: 3rem;
+  }
+
+  .conclusion-refs {
+    display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;
+    margin-top: 3rem;
+  }
+  .ref-pill {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage);
+    border: 1px solid rgba(122,156,94,0.3);
+    padding: 0.5rem 1rem;
+    transition: background 0.3s;
+  }
+  .ref-pill:hover { background: rgba(122,156,94,0.1); }
+
+  /* FOOTER */
+  footer {
+    background: var(--forest);
+    padding: 3rem 8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--sage);
+  }
+  .footer-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mist);
+    opacity: 0.5;
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  /* DÉFINITIONS */
+  #definitions {
+    background: linear-gradient(180deg, #0f1f0f 0%, #1a1a1a 100%);
+    padding: 8rem;
+    color: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+  #definitions::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(122,156,94,0.12) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .def-header {
+    text-align: center;
+    margin-bottom: 5rem;
+    position: relative; z-index: 1;
+  }
+  .def-main-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 4vw, 3.8rem);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .def-main-title em { color: var(--gold); font-style: italic; }
+  .def-intro {
+    font-size: 1rem;
+    color: var(--mist);
+    opacity: 0.7;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* Tabs */
+  .def-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 4rem;
+    position: relative; z-index: 1;
+    border-bottom: 1px solid rgba(122,156,94,0.2);
+  }
+  .def-tab-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mist);
+    background: none;
+    border: none;
+    padding: 1rem 2.5rem;
+    cursor: pointer;
+    opacity: 0.5;
+    position: relative;
+    transition: opacity 0.3s, color 0.3s;
+  }
+  .def-tab-btn::after {
+    content: '';
+    position: absolute; bottom: -1px; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+  .def-tab-btn.active {
+    opacity: 1;
+    color: var(--gold);
+  }
+  .def-tab-btn.active::after { transform: scaleX(1); }
+  .def-tab-btn:hover { opacity: 0.8; }
+
+  /* Tab content */
+  .def-panel { display: none; }
+  .def-panel.active { display: block; }
+
+  /* Definition block */
+  .def-concept {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+    margin-bottom: 5rem;
+    position: relative; z-index: 1;
+  }
+  .def-concept-left {}
+  .def-concept-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .def-concept-tag::before {
+    content: '';
+    display: block; width: 24px; height: 1px;
+    background: var(--ember);
+  }
+  .def-concept-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 2.5vw, 2.4rem);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+  }
+  .def-concept-title em { color: var(--sage); font-style: italic; }
+  .def-concept-text {
+    font-size: 0.95rem;
+    line-height: 1.85;
+    color: var(--mist);
+    font-weight: 300;
+    margin-bottom: 1.2rem;
+    opacity: 0.85;
+  }
+  .def-concept-quote {
+    border-left: 3px solid var(--gold);
+    padding: 1.2rem 1.5rem;
+    margin: 2rem 0;
+    background: rgba(200,150,58,0.06);
+  }
+  .def-concept-quote p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    line-height: 1.6;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .def-concept-quote cite {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mist);
+    opacity: 0.6;
+    font-style: normal;
+  }
+  .def-concept-right {}
+
+  /* Key concepts list */
+  .def-keys {
+    background: rgba(122,156,94,0.06);
+    border: 1px solid rgba(122,156,94,0.15);
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+  .def-keys-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 1.2rem;
+  }
+  .def-key-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--mist);
+    opacity: 0.8;
+    font-weight: 300;
+  }
+  .def-key-item::before {
+    content: '⬡';
+    color: var(--ember);
+    font-size: 0.7rem;
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+  }
+
+  /* History timeline */
+  .def-history {
+    margin-bottom: 2.5rem;
+    position: relative; z-index: 1;
+  }
+  .def-history-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .def-history-title::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: rgba(122,156,94,0.2);
+  }
+  .def-hist-items {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: rgba(122,156,94,0.1);
+  }
+  .def-hist-item {
+    background: #111a11;
+    padding: 1.5rem;
+    transition: background 0.3s;
+  }
+  .def-hist-item:hover { background: rgba(122,156,94,0.07); }
+  .def-hist-year {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--sage);
+    opacity: 0.5;
+    margin-bottom: 0.4rem;
+  }
+  .def-hist-text {
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--mist);
+    opacity: 0.7;
+    font-weight: 300;
+  }
+
+  /* Articles grid */
+  .def-articles-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 2rem;
+    display: flex; align-items: center; gap: 1rem;
+    position: relative; z-index: 1;
+  }
+  .def-articles-title::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: rgba(212,98,42,0.25);
+  }
+  .def-articles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    position: relative; z-index: 1;
+  }
+  .def-article-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 2rem 1.8rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, background 0.3s;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .def-article-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--ember);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+    transform-origin: left;
+  }
+  .def-article-card:hover {
+    border-color: rgba(212,98,42,0.3);
+    background: rgba(212,98,42,0.04);
+  }
+  .def-article-card:hover::before { transform: scaleX(1); }
+  .def-article-type {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ember);
+    opacity: 0.8;
+  }
+  .def-article-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.35;
+  }
+  .def-article-desc {
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: var(--mist);
+    opacity: 0.65;
+    font-weight: 300;
+    flex: 1;
+  }
+  .def-article-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .def-article-source {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    color: var(--sage);
+    opacity: 0.7;
+  }
+  .def-article-link {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ember);
+    text-decoration: none;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+  .def-article-link:hover { opacity: 1; }
+
+  /* REVEAL ON SCROLL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1.5rem 2rem; }
+    .nav-links { display: none; }
+    #hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 8rem 2rem 2rem 2rem; }
+    .hero-right { display: none; }
+    #contexte, #objectifs, #seances, #posture, #echeancier, #conclusion, #definitions { padding: 5rem 2rem; }
+    .contexte-grid, .posture-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .objectifs-grid { grid-template-columns: 1fr; }
+    .phases-track { grid-template-columns: repeat(2, 1fr); }
+    .timeline { padding-left: 2rem; }
+    .timeline-item { grid-template-columns: 1fr; gap: 0.5rem; }
+    .timeline-meta { text-align: left; }
+    .def-concept { grid-template-columns: 1fr; gap: 2rem; }
+    .def-hist-items { grid-template-columns: repeat(2, 1fr); }
+    .def-articles-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+    .footer-meta { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Gabriel Blanquet · BPJEPS ASEC BC3</div>
+  <ul class="nav-links">
+    <li><a href="#contexte">Contexte</a></li>
+    <li><a href="#objectifs">Objectifs</a></li>
+    <li><a href="#seances">Séances</a></li>
+    <li><a href="#posture">Posture</a></li>
+    <li><a href="#echeancier">Échéancier</a></li>
+    <li><a href="#definitions" style="color:var(--gold);opacity:1">Définitions</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-left">
+    <div class="hero-tag">BPJEPS ASEC — Bloc de Compétence 3 — 2025–2027</div>
+    <h1 class="hero-title">
+      48h
+      <em>d'Immersion</em>
+      <span class="accent">en Montagne</span>
+    </h1>
+    <p class="hero-subtitle">
+      La randonnée comme vecteur d'autonomie et de cohésion sociale chez les 12–17 ans. Un projet co-construit avec les jeunes de la MJC de Tassin-la-Demi-Lune.
+    </p>
+    <a href="#contexte" class="hero-cta">
+      Découvrir le projet →
+    </a>
+  </div>
+  <div class="hero-right">
+    <div class="hero-stat">
+      <div class="hero-stat-num">11</div>
+      <div class="hero-stat-label">jeunes participants</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">6</div>
+      <div class="hero-stat-label">séances de préparation</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">48h</div>
+      <div class="hero-stat-label">d'immersion en nature</div>
+    </div>
+  </div>
+  <div class="hero-scroll">Défiler</div>
+</section>
+
+<!-- CONTEXTE -->
+<section id="contexte">
+  <div class="contexte-grid">
+    <div class="reveal">
+      <div class="section-label">Territoire & Structure</div>
+      <h2 class="contexte-title">
+        Tassin-la-Demi-Lune,<br>
+        <em>entre richesse apparente<br>et fractures invisibles</em>
+      </h2>
+      <p class="contexte-text">
+        Ville attractive à la lisière de Lyon dont la population a augmenté de plus de 40 % en vingt ans, Tassin présente un paradoxe : un revenu médian élevé (29 000 €/an) mais des inégalités concentrées dans les quartiers de La Raude et Montribloud, où 16 % des logements sont sociaux.
+      </p>
+      <p class="contexte-text">
+        Les jeunes de ces quartiers ne croisent que rarement ceux des zones résidentielles. Mon projet de randonnée itinérante vise à briser cet entre-soi en utilisant la montagne comme terrain neutre où les origines sociales s'effacent derrière l'effort collectif.
+      </p>
+      <div class="stat-row">
+        <div class="mini-stat">
+          <div class="mini-stat-num">30,7%</div>
+          <div class="mini-stat-label">de la population a moins de 25 ans</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-num">80%</div>
+          <div class="mini-stat-label">des actifs travaillent hors commune</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-num">8%</div>
+          <div class="mini-stat-label">de taux de pauvreté concentré</div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:0.2s">
+      <div class="paradox-card" style="margin-bottom:2rem">
+        <p class="paradox-quote">L'enjeu de l'animation n'est pas de proposer une simple consommation de loisirs, mais de rendre aux individus leur pouvoir d'agir sur le monde.</p>
+        <p class="paradox-source">Franck Lepage — Éducation populaire, une utopie d'avenir</p>
+      </div>
+      <div class="paradox-card" style="background:#2a1a0d">
+        <p class="paradox-quote" style="font-size:1rem">À mon arrivée en septembre, seuls 2 adolescents fréquentaient régulièrement l'accueil jeunes. L'enjeu : recréer une dynamique et reconquérir un public en perte de confiance avec les structures associatives.</p>
+        <p class="paradox-source">Diagnostic terrain — MJC de Tassin</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMATIQUE -->
+<section id="problematique">
+  <div class="problematique-inner">
+    <div class="section-label" style="justify-content:center;color:var(--sage)">
+      <span>Problématique centrale</span>
+    </div>
+    <p class="problematique-title">Au cœur de cette séquence d'animation :</p>
+    <p class="problematique-question">
+      Comment l'organisation d'une micro-aventure de <span>48 heures en randonnée</span> peut-elle devenir un levier de <span>mixité sociale</span> et d'<span>autonomie</span> pour les adolescents de Tassin-la-Demi-Lune ?
+    </p>
+    <p style="font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--mist);opacity:0.5">
+      Diagnostic · Convention Territoriale Globale · Observation de terrain
+    </p>
+  </div>
+</section>
+
+<!-- OBJECTIFS -->
+<section id="objectifs">
+  <div class="objectifs-header reveal">
+    <div>
+      <div class="section-label">Objectifs</div>
+      <h2 class="objectifs-title">Trois piliers <em style="font-style:italic;color:var(--sage)">pédagogiques</em></h2>
+    </div>
+  </div>
+  <div class="objectifs-grid">
+    <div class="obj-card reveal">
+      <div class="obj-number">01</div>
+      <span class="obj-icon">🏔️</span>
+      <h3 class="obj-title">Relever les défis techniques, physiques et organisationnels</h3>
+      <p class="obj-desc">Préparer physiquement et techniquement les jeunes pour une immersion autonome en milieu montagnard.</p>
+      <div class="obj-ops">
+        <span class="obj-op">→ Maîtriser le montage de tente & réchaud</span>
+        <span class="obj-op">→ Préparer un sac à dos équilibré pour 48h</span>
+      </div>
+    </div>
+    <div class="obj-card reveal" style="transition-delay:0.15s">
+      <div class="obj-number">02</div>
+      <span class="obj-icon">🤝</span>
+      <h3 class="obj-title">Favoriser la solidarité collective et la mixité sociale</h3>
+      <p class="obj-desc">Créer des espaces de rencontre entre jeunes de quartiers différents autour d'un projet commun.</p>
+      <div class="obj-ops">
+        <span class="obj-op">→ Collaborer entre quartiers (orientation)</span>
+        <span class="obj-op">→ Respecter le contrat d'engagement cosigné</span>
+      </div>
+    </div>
+    <div class="obj-card reveal" style="transition-delay:0.3s">
+      <div class="obj-number">03</div>
+      <span class="obj-icon">🌿</span>
+      <h3 class="obj-title">Sensibiliser à la préservation de l'environnement</h3>
+      <p class="obj-desc">Développer une conscience citoyenne écologique à travers la pratique directe en nature.</p>
+      <div class="obj-ops">
+        <span class="obj-op">→ Appliquer la gestion zéro déchets</span>
+        <span class="obj-op">→ Identifier les écosystèmes locaux</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SÉANCES -->
+<section id="seances">
+  <div class="seances-header reveal">
+    <div class="section-label">Parcours pédagogique</div>
+    <h2 class="seances-title">6 séances de préparation — <em style="font-style:italic;color:var(--moss)">Vers l'Autonomie</em></h2>
+  </div>
+
+  <div class="timeline">
+
+    <div class="timeline-item">
+      <div class="timeline-meta">
+        <div class="timeline-date">28 Mars 2026</div>
+        <div class="timeline-duration">1h20</div>
+        <div class="timeline-number">01</div>
+      </div>
+      <div class="timeline-content">
+        <h3 class="timeline-theme">L'Éveil à la Conscience Environnementale</h3>
+        <p class="timeline-subtitle">Film «&nbsp;Le Chant des Forêts&nbsp;» + Débat Mouvant</p>
+        <p class="timeline-desc">Projection d'un film sur la fragilité des écosystèmes, suivi d'un débat mouvant. Les jeunes se positionnent physiquement dans l'espace selon leurs opinions, argumentent leurs choix. Technique d'éducation populaire qui développe l'esprit critique et l'expression.</p>
+        <span class="timeline-posture">⬡ Posture : Éveilleur de conscience citoyenne</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-meta">
+        <div class="timeline-date">1er Avril 2026</div>
+        <div class="timeline-duration">1h30</div>
+        <div class="timeline-number">02</div>
+      </div>
+      <div class="timeline-content">
+        <h3 class="timeline-theme">La Réalité de l'Effort</h3>
+        <p class="timeline-subtitle">Marche Urbaine & Test de Condition Physique</p>
+        <p class="timeline-desc">Marche dynamique vers les hauteurs de Tassin avec sac à dos lesté de 5 kg. Réglage du matériel, responsabilités tournantes dans le groupe. L'objectif : observer les fragilités physiques pour anticiper les adaptations nécessaires (TDAH, fatigue chronique).</p>
+        <span class="timeline-posture">⬡ Posture : Garant de la sécurité physique</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-meta">
+        <div class="timeline-date">25 Avril 2026</div>
+        <div class="timeline-duration">1h30</div>
+        <div class="timeline-number">03</div>
+      </div>
+      <div class="timeline-content">
+        <h3 class="timeline-theme">L'Exercice de la Démocratie</h3>
+        <p class="timeline-subtitle">Préparation Collective & Choix du Massif</p>
+        <p class="timeline-desc">«&nbsp;Marché des idées&nbsp;» : présentation des massifs Bauges, Vercors, Chartreuse. Sous-groupes mixtes, débat sur les critères (dénivelé, points d'eau, accessibilité), vote à main levée. Les jeunes deviennent co-auteurs de leur aventure.</p>
+        <span class="timeline-posture">⬡ Posture : Facilitateur de démarche participative</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-meta">
+        <div class="timeline-date">6 Mai 2026</div>
+        <div class="timeline-duration">1h30</div>
+        <div class="timeline-number">04</div>
+      </div>
+      <div class="timeline-content">
+        <h3 class="timeline-theme">La Technique</h3>
+        <p class="timeline-subtitle">Maîtrise du Matériel — Tente & Réchaud</p>
+        <p class="timeline-desc">Démonstration puis pratique en binômes : montage de tente en moins de 10 minutes, allumage du réchaud sous surveillance, vérification individuelle du sac. Valorisation de chaque réussite pour atténuer l'anxiété des néophytes.</p>
+        <span class="timeline-posture">⬡ Posture : Formateur technique — Intransigeant sécurité</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-meta">
+        <div class="timeline-date">23 Mai 2026</div>
+        <div class="timeline-duration">1h30</div>
+        <div class="timeline-number">05</div>
+      </div>
+      <div class="timeline-content">
+        <h3 class="timeline-theme">La Confiance comme Socle</h3>
+        <p class="timeline-subtitle">Le Jeu du Guide et de l'Aveugle</p>
+        <p class="timeline-desc">Binômes constitués pour forcer la mixité. Un jeune aux yeux bandés guidé à la voix par son partenaire à travers un parcours d'obstacles, puis inversion. Le corps comme vecteur de lien social là où le dialogue seul pourrait échouer.</p>
+        <span class="timeline-posture">⬡ Posture : Observateur sociologique</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-meta">
+        <div class="timeline-date">6 Juin 2026</div>
+        <div class="timeline-duration">1h30</div>
+        <div class="timeline-number">06</div>
+      </div>
+      <div class="timeline-content">
+        <h3 class="timeline-theme">Révision & Réassurance</h3>
+        <p class="timeline-subtitle">Révision Générale Ludique — Kahoot & Quiz</p>
+        <p class="timeline-desc">Quiz interactif Kahoot sur 4 thèmes (Sécurité, Écologie, Orientation, Matériel) avec 20 questions sous forme de scénarios concrets. Relecture collective du Contrat d'Engagement. Goûter de cohésion.</p>
+        <span class="timeline-posture">⬡ Posture : Évaluateur-stimulateur + Réassurance émotionnelle</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- POSTURE -->
+<section id="posture">
+  <div class="posture-grid">
+    <div class="posture-left reveal">
+      <div class="section-label" style="color:var(--sage)"><span>Posture professionnelle</span></div>
+      <h2 class="posture-title">
+        Quatre visages<br>
+        <em>d'un même animateur</em>
+      </h2>
+      <p>Tout au long de cette séquence, j'ai alterné entre des postures complémentaires en fonction des besoins du groupe. Cette flexibilité est au cœur de la pédagogie de l'éducation populaire.</p>
+      <p>Comme le théorise Maëla Paul dans <em style="color:var(--sage)">L'accompagnement : une posture professionnelle spécifique</em>, accompagner ne consiste pas à « faire à la place de », mais à « cheminer avec » — être une présence-ressource, bienveillante et sécurisante.</p>
+    </div>
+    <div class="postures-list reveal" style="transition-delay:0.2s">
+      <div class="posture-item">
+        <div class="posture-num">1</div>
+        <div>
+          <div class="posture-info-title">L'Animateur-Facilitateur</div>
+          <div class="posture-info-desc">Je m'efface pour laisser les jeunes décider. Je pose les contraintes, mais ils font les choix — massifs, menus, organisation.</div>
+        </div>
+      </div>
+      <div class="posture-item">
+        <div class="posture-num">2</div>
+        <div>
+          <div class="posture-info-title">L'Animateur-Éducateur</div>
+          <div class="posture-info-desc">Garant du contrat d'engagement. J'interviens pour réguler les tensions entre quartiers et rappeler les valeurs de solidarité.</div>
+        </div>
+      </div>
+      <div class="posture-item">
+        <div class="posture-num">3</div>
+        <div>
+          <div class="posture-info-title">L'Animateur-Accompagnateur</div>
+          <div class="posture-info-desc">Je transmets un savoir-faire. Je sécurise le geste (réchaud) et guide sans faire à leur place.</div>
+        </div>
+      </div>
+      <div class="posture-item">
+        <div class="posture-num">4</div>
+        <div>
+          <div class="posture-info-title">L'Animateur-Observateur</div>
+          <div class="posture-info-desc">En fin de séjour, je me mets en retrait pour observer la dynamique de groupe créée et noter les évolutions individuelles.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ÉCHÉANCIER -->
+<section id="echeancier">
+  <div class="reveal">
+    <div class="section-label" style="color:var(--sage)"><span>Échéancier prévisionnel</span></div>
+    <h2 class="ech-title">De la graine au <em>bivouac</em></h2>
+  </div>
+  <div class="phases-track">
+    <div class="phase-card reveal">
+      <div class="phase-month">Février</div>
+      <div class="phase-name">Phase de Lancement</div>
+      <div class="phase-desc">Diagnostic QCM partagé avec les jeunes, séance de cohésion, jeux de connaissance et présentation du projet.</div>
+    </div>
+    <div class="phase-card reveal" style="transition-delay:0.1s">
+      <div class="phase-month">Mars</div>
+      <div class="phase-name">Phase Technique</div>
+      <div class="phase-desc">Initiation à l'orientation et à la lecture de carte. Visionnage documentaire pour susciter l'imaginaire.</div>
+    </div>
+    <div class="phase-card reveal" style="transition-delay:0.2s">
+      <div class="phase-month">Avril</div>
+      <div class="phase-name">Phase Physique</div>
+      <div class="phase-desc">Marche urbaine 1h30 pour tester conditions physiques et matériel. Début de la co-construction du séjour.</div>
+    </div>
+    <div class="phase-card reveal" style="transition-delay:0.3s">
+      <div class="phase-month">Juin</div>
+      <div class="phase-name">Phase Logistique</div>
+      <div class="phase-desc">Finalisation des sacs, préparation des menus, derniers réglages collectifs.</div>
+    </div>
+    <div class="phase-card phase-final reveal" style="transition-delay:0.4s">
+      <div class="phase-month">Juillet</div>
+      <div class="phase-name">Phase de Réalisation</div>
+      <div class="phase-desc">Séjour en immersion de 48h — Bivouac, randonnée, vie collective en autonomie.</div>
+    </div>
+    <div class="phase-card reveal" style="transition-delay:0.5s">
+      <div class="phase-month">Septembre</div>
+      <div class="phase-name">Phase de Bilan</div>
+      <div class="phase-desc">Valorisation via album photo et goûter avec les parents. Évaluation et perspectives futures.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSION -->
+<section id="conclusion">
+  <div class="conclusion-bg"></div>
+  <div class="conclusion-inner reveal">
+    <div class="section-label" style="justify-content:center;color:var(--sage)"><span>Conclusion</span></div>
+    <h2 class="conclusion-title">
+      Un engagement<br>
+      <em>au service de l'émancipation</em>
+    </h2>
+    <p class="conclusion-text">
+      Ce projet « 48h Randonnée » est la synthèse d'une identité professionnelle construite : il relie mon goût pour les projets collectifs, né à la MJC d'Annonay, à ma volonté d'accompagner les jeunes d'aujourd'hui. Cette immersion de 48h n'est pas une fin en soi — c'est une rampe de lancement vers des projets plus ambitieux, co-construits et portés durablement par les jeunes eux-mêmes.
+    </p>
+    <p class="conclusion-text" style="font-style:italic;color:var(--sage);opacity:1">
+      « Sur un territoire traversé par des clivages sociaux parfois invisibles, l'animateur socioculturel est un créateur de liens. »
+    </p>
+    <div class="conclusion-refs">
+      <span class="ref-pill">Franck Lepage · Éducation populaire</span>
+      <span class="ref-pill">Christian Maurel · Puissance d'agir</span>
+      <span class="ref-pill">Maëla Paul · L'accompagnement</span>
+      <span class="ref-pill">CTG · Tassin-la-Demi-Lune</span>
+    </div>
+  </div>
+</section>
+
+<!-- DÉFINITIONS -->
+<section id="definitions">
+  <div class="def-header reveal">
+    <div class="section-label" style="justify-content:center;color:var(--gold)"><span>Concepts clés</span></div>
+    <h2 class="def-main-title">Comprendre les <em>fondements</em></h2>
+    <p class="def-intro">Deux notions au cœur de la pratique de l'animateur socioculturel, indissociables d'une pédagogie émancipatrice.</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="def-tabs reveal">
+    <button class="def-tab-btn active" onclick="switchTab('educ-pop')">L'Éducation Populaire</button>
+    <button class="def-tab-btn" onclick="switchTab('pouvoir-agir')">Le Pouvoir d'Agir</button>
+  </div>
+
+  <!-- PANEL : ÉDUCATION POPULAIRE -->
+  <div class="def-panel active" id="panel-educ-pop">
+    <div class="def-concept reveal">
+      <div class="def-concept-left">
+        <div class="def-concept-tag">Définition</div>
+        <h3 class="def-concept-title">L'Éducation<br><em>Populaire</em></h3>
+        <p class="def-concept-text">L'éducation populaire est un courant de pensée qui vise à promouvoir une éducation amenant une transformation sociale en dehors des institutions traditionnelles d'enseignement. Elle place les personnes au cœur de leurs apprentissages, en partant de leurs situations, expériences et questionnements.</p>
+        <p class="def-concept-text">Elle repose sur un cadre informel visant l'amélioration du système social, pour construire une société plus juste, plus démocratique et plus solidaire. Elle permet aux individus de se forger leur propre opinion sur la société et d'agir de manière individuelle et collective sur le monde qui les entoure.</p>
+        <div class="def-concept-quote">
+          <p>« Favoriser l'accès du plus grand nombre à la culture, et l'accès aux savoirs comme condition de l'exercice de la citoyenneté. »</p>
+          <cite>Jean-Claude Richez, historien, spécialiste de l'éducation populaire</cite>
+        </div>
+        <p class="def-concept-text">Pour le Cnajep (Comité pour les relations nationales et internationales des associations de jeunesse et d'éducation populaire), l'éducation populaire consiste dans la mise en œuvre de méthodes actives d'éducation qui visent à l'émancipation des citoyens.</p>
+      </div>
+      <div class="def-concept-right">
+        <div class="def-keys">
+          <div class="def-keys-title">⬡ Principes fondateurs</div>
+          <div class="def-key-item">Émancipation citoyenne : permettre à chacun de trouver sa place dans la société.</div>
+          <div class="def-key-item">Pédagogies actives : le savoir se construit à partir de l'expérience et du vécu de chacun.</div>
+          <div class="def-key-item">Transformation sociale : agir collectivement pour changer le monde.</div>
+          <div class="def-key-item">Hors institution scolaire : apprendre tout au long de la vie, en dehors des cursus formels.</div>
+          <div class="def-key-item">Accès à la culture pour tous : lutter contre les inégalités d'accès au savoir.</div>
+        </div>
+        <div class="def-keys" style="border-color:rgba(212,98,42,0.2);background:rgba(212,98,42,0.04)">
+          <div class="def-keys-title" style="color:var(--ember)">⬡ Lien avec le projet 48h</div>
+          <div class="def-key-item">La randonnée co-construite avec les jeunes incarne la pédagogie active.</div>
+          <div class="def-key-item">Le contrat d'engagement collectif traduit l'idéal citoyen de l'éduc pop.</div>
+          <div class="def-key-item">La posture de facilitateur laisse les jeunes décider : menus, organisation, rythme.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="def-history reveal">
+      <div class="def-history-title">Repères historiques</div>
+      <div class="def-hist-items">
+        <div class="def-hist-item">
+          <div class="def-hist-year">1848</div>
+          <div class="def-hist-text">Émergence avec la IIe République. Ambition d'instruire le peuple pour le rendre acteur de la démocratie.</div>
+        </div>
+        <div class="def-hist-item">
+          <div class="def-hist-year">1936</div>
+          <div class="def-hist-text">Front Populaire et congés payés. Naissance des MJC et des auberges de jeunesse comme outils d'éducation populaire.</div>
+        </div>
+        <div class="def-hist-item">
+          <div class="def-hist-year">1945</div>
+          <div class="def-hist-text">Après-guerre : explosion des mouvements de jeunesse, scoutisme, patronages. L'éduc pop devient mouvement social structuré.</div>
+        </div>
+        <div class="def-hist-item">
+          <div class="def-hist-year">2000+</div>
+          <div class="def-hist-text">Regain d'intérêt autour des pratiques participatives, de l'empowerment et des pédagogies alternatives.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="def-articles-title reveal">Articles & Ressources</div>
+    <div class="def-articles-grid">
+      <div class="def-article-card reveal">
+        <div class="def-article-type">Définition · Article</div>
+        <div class="def-article-title">Qu'est-ce que l'éducation populaire ?</div>
+        <div class="def-article-desc">Une définition claire et accessible proposée par le site éducation-populaire.fr, distinguant l'action de l'analyse, et posant les bases de cette démarche citoyenne.</div>
+        <div class="def-article-meta">
+          <span class="def-article-source">education-populaire.fr</span>
+          <a class="def-article-link" href="https://www.education-populaire.fr/definition/" target="_blank">Lire →</a>
+        </div>
+      </div>
+      <div class="def-article-card reveal" style="transition-delay:0.1s">
+        <div class="def-article-type">Encyclopédie · Référence</div>
+        <div class="def-article-title">Éducation populaire — Wikipedia</div>
+        <div class="def-article-desc">Article de référence en français retraçant l'histoire, les grandes perspectives (citoyenne et humaniste selon Benigno Cacérès) et les acteurs de l'éducation populaire en France et en Europe.</div>
+        <div class="def-article-meta">
+          <span class="def-article-source">Wikipédia · 2026</span>
+          <a class="def-article-link" href="https://fr.wikipedia.org/wiki/%C3%89ducation_populaire" target="_blank">Lire →</a>
+        </div>
+      </div>
+      <div class="def-article-card reveal" style="transition-delay:0.2s">
+        <div class="def-article-type">Analyse · Société</div>
+        <div class="def-article-title">L'Antisèche : c'est quoi l'éducation populaire ?</div>
+        <div class="def-article-desc">Article publié en juillet 2024 par Carenews INFO, expliquant comment l'éducation populaire se définit comme une démarche portée par des acteurs à but non lucratif visant à émanciper les citoyens.</div>
+        <div class="def-article-meta">
+          <span class="def-article-source">Carenews INFO · Juil. 2024</span>
+          <a class="def-article-link" href="https://www.carenews.com/carenews-info/news/l-antiseche-au-fait-c-est-quoi-l-education-populaire" target="_blank">Lire →</a>
+        </div>
+      </div>
+      <div class="def-article-card reveal" style="transition-delay:0.3s">
+        <div class="def-article-type">Recherche · Revue académique</div>
+        <div class="def-article-title">L'éducation populaire en France : politiques et stratégies</div>
+        <div class="def-article-desc">Article issu de la revue Pratiques de Formation/Analyses (2025), synthétisant les travaux d'histoire et de sociologie autour de l'éducation populaire, de l'animation et de l'ESS.</div>
+        <div class="def-article-meta">
+          <span class="def-article-source">pratiquesdeformation.fr · 2025</span>
+          <a class="def-article-link" href="https://www.pratiquesdeformation.fr/903" target="_blank">Lire →</a>
+        </div>
+      </div>
+      <div class="def-article-card reveal" style="transition-delay:0.4s">
+        <div class="def-article-type">Définition · Centre social</div>
+        <div class="def-article-title">L'éducation populaire selon les Ceméa</div>
+        <div class="def-article-desc">La définition des Ceméa (Centres d'entraînement aux méthodes d'éducation active), qui placent la personne au cœur de ses apprentissages, en partant de ses expériences et questionnements.</div>
+        <div class="def-article-meta">
+          <span class="def-article-source">cemea-formation.com · 2025</span>
+          <a class="def-article-link" href="https://cemea-formation.com/bafa/education-populaire" target="_blank">Lire →</a>
+        </div>
+      </div>
+      <div class="def-article-card reveal" style="transition-delay:0.5s">
+        <div class="def-article-type">Ressources · INJEP</div>
+        <div class="def-article-title">Archives Éducation Populaire — INJEP</div>
+        <div class="def-article-desc">Le portail de l'Institut National de la Jeunesse et de l'Éducation Populaire rassemble études, statistiques et analyses sur les accueils collectifs de mineurs, l'animation et les mouvements de jeunesse.</div>
+        <div class="def-article-meta">
+          <span class="def-article-source">injep.fr</span>
+          <a class="def-article-link" href="https://injep.fr/thematique/education-populaire/" target="_blank">Lire →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL : POUVOIR D'AGIR -->
+  <div class="def-panel" id="panel-pouvoir-agir">
+    <div class="def-concept reveal">
+      <div class="def-concept-left">
+        <div class="def-concept-tag">Définition</div>
+        <h3 class="def-concept-title">Le Pouvoir<br><em>d'Agir</em></h3>
+        <p class="def-concept-text">Le pouvoir d'agir — traduction française enrichie du terme anglais <em>empowerment</em> — désigne la capacité d'une personne ou d'un groupe à devenir acteur de sa propre vie et à agir sur le monde qui l'entoure. Il ne se réduit pas à un simple sentiment d'efficacité : il implique un processus de transformation réelle des conditions d'existence.</p>
+        <p class="def-concept-text">Le développement du pouvoir d'agir fournit une méthode pour déterminer ce qui pose problème à une personne et comment aller vers le changement en travaillant en collaboration avec elle — à la différence de l'empowerment anglo-saxon, moins outillé sur les mécanismes d'accès au pouvoir.</p>
+        <div class="def-concept-quote">
+          <p>« Le pouvoir d'agir permet à une personne d'être actrice de sa vie — c'est le socle sur lequel le travail social peut se réinventer. »</p>
+          <cite>Revue Sciences et Actions Sociales, OpenEdition Journals</cite>
+        </div>
+        <p class="def-concept-text">Ses racines plongent dans les mouvements radicaux des années 1970 (Black Power, féminisme) et dans les pédagogies de Paolo Freire, Augusto Boal et Saul Alinsky — figures fondatrices de l'éducation populaire mondiale.</p>
+      </div>
+      <div class="def-concept-right">
+        <div class="def-keys">
+          <div class="def-keys-title">⬡ Dimensions du concept</div>
+          <div class="def-key-item"><strong style="color:var(--sage)">Individuel :</strong> la personne reprend le contrôle sur sa propre trajectoire de vie.</div>
+          <div class="def-key-item"><strong style="color:var(--sage)">Collectif :</strong> le groupe agit ensemble pour transformer une situation sociale injuste.</div>
+          <div class="def-key-item"><strong style="color:var(--sage)">Structurel :</strong> questionner et modifier les structures de pouvoir qui freinent l'émancipation.</div>
+          <div class="def-key-item"><strong style="color:var(--sage)">Processus :</strong> il ne s'agit pas d'un état figé mais d'un cheminement progressif.</div>
+        </div>
+        <div class="def-keys" style="border-color:rgba(212,98,42,0.2);background:rgba(212,98,42,0.04)">
+          <div class="def-keys-title" style="color:var(--ember)">⬡ Lien avec le projet 48h</div>
+          <div class="def-key-item">Laisser les jeunes choisir leurs menus et gérer leur sac à dos, c'est développer leur pouvoir d'agir concret.</div>
+          <div class="def-key-item">La gestion des conflits entre quartiers vise le pouvoir d'agir collectif.</div>
+          <div class="def-key-item">Christian Maurel, cité dans la conclusion, théorise ce lien entre éduc pop et puissance d'agir.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="def-history reveal">
+      <div class="def-history-title">Généalogie du concept</div>
+      <div class="def-hist-items">
+        <div class="def-hist-item">
+          <div class="def-hist-year">1970s</div>
+          <div class="def-hist-text">Émergence de l'empowerment aux États-Unis dans les mouvements Black Power et féministes radicaux.</div>
+        </div>
+        <div class="def-hist-item">
+          <div class="def-hist-year">1990s</div>
+          <div class="def-hist-text">La Banque Mondiale et les institutions internationales s'emparent du concept, souvent en en dénaturant la portée émancipatrice.</div>
+        </div>
+        <div class="def-hist-item">
+          <div class="def-hist-year">2000s</div>
+          <div class="def-hist-text">Yann Le Bossé introduit le « Développement du Pouvoir d'Agir » (DPA) comme méthode outillée dans les pratiques sociales francophones.</div>
+        </div>
+        <div class="def-hist-item">
+          <div class="def-hist-year">Auj.</div>
+          <div class="def-hist-text">Le pouvoir d'agir irrigue animation socioculturelle, travail social, éducation populaire et même le management néolibéral (avec dérives).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="def-articles-title reveal">Articles & Ressources</div>
+    <div class="def-articles-grid">
+      <div class="def-article-card reveal">
+        <div class="def-article-type">Article · Vocabulaire</div>
+        <div class="def-article-title">Pouvoir d'agir : transitions et formes de l'émancipation</div>
+        <div class="def-article-desc">Article du Vocabulaire des Transitions (2022) qui situe le pouvoir d'agir par rapport à l'empowerment et à la capacitation, et retrace sa généalogie dans les mouvements sociaux et l'éducation populaire.</div>
+        <div class="def-article-meta">
+          <span class="def-article-source">vocabulairedestransitions.fr · 2022</span>
+          <a class="def-article-link" href="https://vocabulairedestransitions.fr/article-22" target="_blank">Lire →</a>
+        </div>
+      </div>
+      <div class="def-article-card reveal" style="transition-delay:0.1s">
+        <div class="def-article-type">Article · Pratique</div>
+        <div class="def-article-title">Empowerment, pouvoir d'agir et participation</div>
+        <div class="def-article-desc">Texte centré sur la posture des personnes qui souhaitent accompagner d'autres — animateurs, militants, travailleurs sociaux — et la réflexivité permanente nécessaire pour favoriser le pouvoir d'agir sans le confisquer.</div>
+        <div class="def-article-meta">
+          <span class="def-article-source">education-populaire.fr</span>
+          <a class="def-article-link" href="https://www.education-populaire.fr/empowerment-pouvoir-dagir-participation/" target="_blank">Lire →</a>
+        </div>
+      </div>
+      <div class="def-article-card reveal" style="transition-delay:0.2s">
+        <div class="def-article-type">Revue · Sciences Sociales</div>
+        <div class="def-article-title">Le pouvoir d'agir des personnes en situation de vulnérabilité</div>
+        <div class="def-article-desc">Article de la revue Sciences et Actions Sociales (OpenEdition) analysant les origines de l'empowerment et sa traduction francophone, ses intérêts et ses limites pour le travail social contemporain.</div>
+        <div class="def-article-meta">
+          <span class="def-article-source">OpenEdition Journals · 2021</span>
+          <a class="def-article-link" href="https://journals.openedition.org/sas/500" target="_blank">Lire →</a>
+        </div>
+      </div>
+      <div class="def-article-card reveal" style="transition-delay:0.3s">
+        <div class="def-article-type">Dossier · Animation</div>
+        <div class="def-article-title">11 ressources autour de la participation et du pouvoir d'agir</div>
+        <div class="def-article-desc">Sélection bibliographique du Journal de l'Animation (2024) recensant ouvrages et articles clés sur le pouvoir d'agir dans les quartiers populaires, l'animation et l'empowerment à la française.</div>
+        <div class="def-article-meta">
+          <span class="def-article-source">jdanimation.fr · 2024</span>
+          <a class="def-article-link" href="https://www.jdanimation.fr/infos/11-ressources-autour-de-la-participation-et-du-pouvoir-d-agir" target="_blank">Lire →</a>
+        </div>
+      </div>
+      <div class="def-article-card reveal" style="transition-delay:0.4s">
+        <div class="def-article-type">Article · Travail social</div>
+        <div class="def-article-title">Pouvoir d'agir : une nouvelle démarche de l'intervention sociale</div>
+        <div class="def-article-desc">Article d'Epsilon Mélia (2024) qui distingue clairement empowerment et développement du pouvoir d'agir, et explique comment cette approche permet de rompre avec l'infantilisation des personnes vulnérables.</div>
+        <div class="def-article-meta">
+          <span class="def-article-source">epsilonmelia.com · 2024</span>
+          <a class="def-article-link" href="https://www.epsilonmelia.com/pouvoir-agir-nouvelle-demarche-intervention-sociale/" target="_blank">Lire →</a>
+        </div>
+      </div>
+      <div class="def-article-card reveal" style="transition-delay:0.5s">
+        <div class="def-article-type">Encyclopédie · Référence</div>
+        <div class="def-article-title">Animation socioculturelle & empowerment — Wikipédia</div>
+        <div class="def-article-desc">Article de référence qui rattache l'animation socioculturelle au concept d'empowerment : elle vise à développer le pouvoir d'agir et l'autonomie des citoyens, au-delà de la simple liste d'activités proposées.</div>
+        <div class="def-article-meta">
+          <span class="def-article-source">Wikipédia · 2026</span>
+          <a class="def-article-link" href="https://fr.wikipedia.org/wiki/Animation_socioculturelle" target="_blank">Lire →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-name">Blanquet Gabriel</div>
+    <div style="font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--mist);opacity:0.5;margin-top:0.3rem">Animateur jeunesse · MJC de Tassin-la-Demi-Lune</div>
+  </div>
+  <div class="footer-meta">
+    BPJEPS ASEC · Bloc de Compétence n°3<br>
+    Concevoir, Conduire & Évaluer des Séquences d'Animation<br>
+    Formation Ocellia · 2025–2027
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX) * 0.12;
+    ringY += (mouseY - ringY) * 0.12;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .obj-card, .posture-item, .phase-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '20px';
+      cursor.style.height = '20px';
+      ring.style.width = '60px';
+      ring.style.height = '60px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '12px';
+      cursor.style.height = '12px';
+      ring.style.width = '40px';
+      ring.style.height = '40px';
+    });
+  });
+
+  // SCROLL REVEAL
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal, .timeline-item').forEach(el => observer.observe(el));
+
+  // HERO title entrance
+  const heroTitle = document.querySelector('.hero-title');
+  if (heroTitle) {
+    heroTitle.style.opacity = '0';
+    heroTitle.style.transform = 'translateY(30px)';
+    heroTitle.style.transition = 'opacity 1s ease 0.3s, transform 1s ease 0.3s';
+    setTimeout(() => {
+      heroTitle.style.opacity = '1';
+      heroTitle.style.transform = 'translateY(0)';
+    }, 100);
+  }
+  const heroSub = document.querySelector('.hero-subtitle');
+  if (heroSub) {
+    heroSub.style.opacity = '0';
+    heroSub.style.transition = 'opacity 1s ease 0.7s';
+    setTimeout(() => { heroSub.style.opacity = '0.85'; }, 100);
+  }
+  const heroCta = document.querySelector('.hero-cta');
+  if (heroCta) {
+    heroCta.style.opacity = '0';
+    heroCta.style.transition = 'opacity 0.8s ease 1.1s, background 0.3s, transform 0.3s';
+    setTimeout(() => { heroCta.style.opacity = '1'; }, 100);
+  }
+
+  // TAB SWITCHING — DÉFINITIONS
+  function switchTab(tab) {
+    document.querySelectorAll('.def-tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.def-panel').forEach(panel => panel.classList.remove('active'));
+    document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+    document.getElementById(`panel-${tab}`).classList.add('active');
+    // Re-trigger scroll reveal for newly visible elements
+    document.querySelectorAll(`#panel-${tab} .reveal`).forEach(el => {
+      el.classList.remove('visible');
+      setTimeout(() => observer.observe(el), 50);
+    });
+  }
+
+  // Nav active state
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 200) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--ember)' : '';
+      a.style.opacity = a.getAttribute('href') === '#' + current ? '1' : '';
+    });
+  });
+</script>
+</body>
+</html>
